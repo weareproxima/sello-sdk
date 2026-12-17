@@ -1,0 +1,15 @@
+# Rust: a library doesn't pin its dependencies.
+rust/target/
+rust/Cargo.lock
+# Python
+python/.venv/
+python/dist/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+# .NET
+dotnet/**/bin/
+dotnet/**/obj/
+dotnet/**/TestResults/
+# TypeScript: its license is copied from here when it's packed.
+typescript/LICENSE

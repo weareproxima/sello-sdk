@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <RootNamespace>Sello</RootNamespace>
+    <PackageId>Sello</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Sello</Authors>
+    <Description>The client of Sello's e-invoicing platform: emit, read and annul electronic tax documents with an API key.</Description>
+    <PackageTags>sello;e-invoicing;facturacion-electronica;dte;el-salvador;costa-rica;honduras</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://sello.tax</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/weareproxima/sello-sdk</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="Sello.Tests" />
+  </ItemGroup>
+
+</Project>

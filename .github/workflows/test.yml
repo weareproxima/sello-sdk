@@ -1,0 +1,56 @@
+name: test
+
+# Las pruebas de los cinco SDK en su copia pública (en el monorepo, este
+# archivo no corre: allí lo hace el job `sdks` de su CI, que además comprueba
+# que lo generado sea lo que da el contrato).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+
+      - name: typescript
+        working-directory: typescript
+        run: |
+          bun install --frozen-lockfile
+          bunx tsc --noEmit
+          bun test
+          bunx tsc -p tsconfig.build.json
+      - name: go
+        working-directory: go
+        run: |
+          go vet ./...
+          go test ./...
+      - name: python
+        working-directory: python
+        run: |
+          python -m pip install -e . mypy
+          mypy
+          python -m unittest discover -s tests -t .
+      - name: .NET
+        working-directory: dotnet/tests/Sello.Tests
+        run: dotnet test
+      - name: rust
+        working-directory: rust
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test

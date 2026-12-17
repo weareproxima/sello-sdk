@@ -1,0 +1,51 @@
+{
+	"name": "@sello/sdk",
+	"version": "0.1.0",
+	"description": "The client of Sello's e-invoicing platform: emit, read and annul electronic tax documents with an API key.",
+	"license": "MIT",
+	"homepage": "https://sello.tax",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/weareproxima/sello-sdk.git",
+		"directory": "typescript"
+	},
+	"keywords": [
+		"sello",
+		"e-invoicing",
+		"facturacion-electronica",
+		"dte",
+		"el-salvador",
+		"costa-rica",
+		"honduras"
+	],
+	"type": "module",
+	"sideEffects": false,
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist",
+		"src",
+		"README.md",
+		"LICENSE"
+	],
+	"engines": {
+		"node": ">=20.3"
+	},
+	"scripts": {
+		"build": "rm -rf dist && tsc -p tsconfig.build.json",
+		"typecheck": "tsc --noEmit",
+		"test": "bun test",
+		"prepack": "cp ../LICENSE LICENSE && bun run build"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.3.0",
+		"typescript": "^6.0.3"
+	}
+}

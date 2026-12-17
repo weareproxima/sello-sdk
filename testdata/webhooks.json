@@ -1,0 +1,112 @@
+{
+	"about": "Webhook signatures made by the notifier's notifierv1.SignatureHeader (apps/api/pkg/contracts/notifier/v1). Every SDK's verifier passes them: error is empty for a request to accept, or malformed, expired or mismatch.",
+	"vectors": [
+		{
+			"name": "valid",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "t=1797519845,v1=acd5ed17e67467ec7ea37aa9d1d602a297b218cdda4218a04dbee817e76ae772",
+			"secrets": ["sello_whsec_q2kXbL0mT8hVn3cRz5wYp7uJf1sDa9eGi4oKl6xNb0M"],
+			"now": 1797519855,
+			"tolerance": 300
+		},
+		{
+			"name": "valid with the previous secret too",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "t=1797519845,v1=acd5ed17e67467ec7ea37aa9d1d602a297b218cdda4218a04dbee817e76ae772,v1=035833af1632bb93de5f6273525a27a40cbb5f23d32fc8612842fb027b529cd3",
+			"secrets": ["sello_whsec_previous0000000000000000000000000000000000"],
+			"now": 1797519845,
+			"tolerance": 300
+		},
+		{
+			"name": "valid among several secrets",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "t=1797519845,v1=acd5ed17e67467ec7ea37aa9d1d602a297b218cdda4218a04dbee817e76ae772",
+			"secrets": [
+				"sello_whsec_other",
+				"sello_whsec_q2kXbL0mT8hVn3cRz5wYp7uJf1sDa9eGi4oKl6xNb0M"
+			],
+			"now": 1797519546,
+			"tolerance": 300
+		},
+		{
+			"name": "valid with an unknown scheme",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "t=1797519845,v1=acd5ed17e67467ec7ea37aa9d1d602a297b218cdda4218a04dbee817e76ae772,v0=deadbeef",
+			"secrets": ["sello_whsec_q2kXbL0mT8hVn3cRz5wYp7uJf1sDa9eGi4oKl6xNb0M"],
+			"now": 1797519845,
+			"tolerance": 300
+		},
+		{
+			"name": "body changed",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}} ",
+			"header": "t=1797519845,v1=acd5ed17e67467ec7ea37aa9d1d602a297b218cdda4218a04dbee817e76ae772",
+			"secrets": ["sello_whsec_q2kXbL0mT8hVn3cRz5wYp7uJf1sDa9eGi4oKl6xNb0M"],
+			"now": 1797519845,
+			"tolerance": 300,
+			"error": "mismatch"
+		},
+		{
+			"name": "wrong secret",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "t=1797519845,v1=acd5ed17e67467ec7ea37aa9d1d602a297b218cdda4218a04dbee817e76ae772",
+			"secrets": ["sello_whsec_wrong"],
+			"now": 1797519845,
+			"tolerance": 300,
+			"error": "mismatch"
+		},
+		{
+			"name": "too old",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "t=1797519845,v1=acd5ed17e67467ec7ea37aa9d1d602a297b218cdda4218a04dbee817e76ae772",
+			"secrets": ["sello_whsec_q2kXbL0mT8hVn3cRz5wYp7uJf1sDa9eGi4oKl6xNb0M"],
+			"now": 1797520146,
+			"tolerance": 300,
+			"error": "expired"
+		},
+		{
+			"name": "from the future",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "t=1797519845,v1=acd5ed17e67467ec7ea37aa9d1d602a297b218cdda4218a04dbee817e76ae772",
+			"secrets": ["sello_whsec_q2kXbL0mT8hVn3cRz5wYp7uJf1sDa9eGi4oKl6xNb0M"],
+			"now": 1797519544,
+			"tolerance": 300,
+			"error": "expired"
+		},
+		{
+			"name": "no v1",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "t=1797519845",
+			"secrets": ["sello_whsec_q2kXbL0mT8hVn3cRz5wYp7uJf1sDa9eGi4oKl6xNb0M"],
+			"now": 1797519845,
+			"tolerance": 300,
+			"error": "malformed"
+		},
+		{
+			"name": "no t",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "v1=acd5ed17e67467ec7ea37aa9d1d602a297b218cdda4218a04dbee817e76ae772",
+			"secrets": ["sello_whsec_q2kXbL0mT8hVn3cRz5wYp7uJf1sDa9eGi4oKl6xNb0M"],
+			"now": 1797519845,
+			"tolerance": 300,
+			"error": "malformed"
+		},
+		{
+			"name": "not key=value",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "t=1797519845,garbage",
+			"secrets": ["sello_whsec_q2kXbL0mT8hVn3cRz5wYp7uJf1sDa9eGi4oKl6xNb0M"],
+			"now": 1797519845,
+			"tolerance": 300,
+			"error": "malformed"
+		},
+		{
+			"name": "empty",
+			"body": "{\"metadata\":{\"eid\":\"01M4ZPXYG0ZWK89QT1070320GG\",\"event_type\":\"sello-platform.document-accepted\",\"occurred_at\":\"2026-12-17T15:04:05.000Z\"},\"data\":{\"id\":\"01M4ZPXYG0ZWK89QT1070320GF\",\"country\":\"SV\",\"environment\":\"TEST\",\"issuer_id\":\"01M4ZPXYG01S1D9JQ8GS4GHR5R\",\"type\":\"01\",\"status\":\"ACCEPTED\",\"identifiers\":[{\"scheme\":\"codigoGeneracion\",\"value\":\"11111111-1111-4111-8111-111111111111\"}],\"warnings\":[],\"artifact_sha256\":\"35eb9250dd80a88e135d0fa3876b90026c3d169a19db58de7096b1c7aecb34ed\",\"created_at\":\"2026-12-17T15:04:05.000Z\",\"modified_at\":\"2026-12-17T15:04:06.000Z\"}}",
+			"header": "",
+			"secrets": ["sello_whsec_q2kXbL0mT8hVn3cRz5wYp7uJf1sDa9eGi4oKl6xNb0M"],
+			"now": 1797519845,
+			"tolerance": 300,
+			"error": "malformed"
+		}
+	]
+}
