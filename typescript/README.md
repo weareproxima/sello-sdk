@@ -51,6 +51,40 @@ const pdf = await sello.documents.retrievePdf(doc.id)
   comprueba la firma y devuelve el evento; `isDocumentWebhookEvent(evento)`
   dice si trae un documento.
 
+## El contenido de cada país
+
+```ts
+import { Sello, type sv } from '@sello/sdk'
+
+const content: sv.Factura = {
+	identificacion: { version: 2, ambiente: '00', tipoDte: '01' /* … */ },
+	receptor: null, // lo que el MH quiere escrito, nulo si no hay nada
+	// …sin el emisor ni los identificadores, que completa Sello
+}
+await new Sello().documents.create({ content })
+```
+
+Están `sv` (El Salvador) y `hn` (Honduras), con un tipo por documento.
+
+## Sello Chat
+
+```ts
+import { SelloChat } from '@sello/sdk/chat'
+
+const chat = new SelloChat() // SELLO_CHAT_API_KEY, o la de un visitante
+const answer = await chat.ask({
+	question: '¿Cuándo vence un DTE en contingencia?',
+	jurisdiction: 'SV',
+})
+console.log(answer.text, Object.keys(answer.fragments))
+
+for await (const e of chat.stream({ question: '¿Qué es el CAEE?' }))
+	if (e.type === 'token') process.stdout.write(e.text)
+```
+
+Una respuesta que falla ya empezada es `ChatAnswerError`, con la frase del
+servidor.
+
 La referencia del API, con cada operación y cada campo, está en
 <https://api.sello.tax/docs>.
 

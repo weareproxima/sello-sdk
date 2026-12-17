@@ -4,7 +4,8 @@ Los clientes de la plataforma de facturación electrónica de Sello
 (`api.sello.tax`) en TypeScript, Go, Python, .NET y Rust. Con una clave de API
 de una organización emiten, consultan, corrigen, cancelan y anulan documentos
 tributarios electrónicos, reciben comprobantes de sus proveedores, siguen la
-contingencia y verifican la firma de los webhooks.
+contingencia y verifican la firma de los webhooks. Traen también el cliente
+de [Sello Chat](#sello-chat).
 
 | Lenguaje   | Paquete                                | Carpeta                    |
 | ---------- | -------------------------------------- | -------------------------- |
@@ -23,7 +24,8 @@ Todavía no están publicados en sus registros.
   `sello_prod_…`, el de producción. El cliente dice cuál es.
 - **Multipaís.** El API es el mismo para todos los países: un documento lleva
   su país (`country`) y su contenido tal como lo define su administración
-  tributaria (`content`). Como la organización de la clave es de un país y
+  tributaria (`content`), con sus tipos donde los hay
+  ([abajo](#el-contenido-de-cada-país)). Como la organización de la clave es de un país y
   tiene un emisor, el SDK completa `country` e `issuer_id` con
   `GET /issuers/self`, una sola vez por cliente, si no se los dan.
 - **Idempotencia.** Cada emisión, corrección, anulación y declaración de
@@ -45,6 +47,57 @@ Todavía no están publicados en sus registros.
 - **Webhooks.** La verificación de `Sello-Signature` (HMAC-SHA256 de
   `<t>.<cuerpo>`, con una tolerancia de 5 minutos y varios secretos durante
   una rotación), que devuelve el evento.
+
+## El contenido de cada país
+
+El contenido de un documento (`content`) es el de su administración
+tributaria. Para El Salvador y Honduras, cada SDK trae sus tipos, uno por
+documento, de los esquemas del MH y del provisional de Sello:
+
+| Lenguaje   | El Salvador                     | Honduras                        |
+| ---------- | ------------------------------- | ------------------------------- |
+| TypeScript | `sv.Factura` (`@sello/sdk`)     | `hn.Factura`                    |
+| Go         | `sello-sdk/go/sv`: `sv.Factura` | `sello-sdk/go/hn`: `hn.Factura` |
+| Python     | `sello_sdk.sv.Factura`          | `sello_sdk.hn.Factura`          |
+| .NET (C#)  | `Sello.SV.Factura`              | `Sello.HN.Factura`              |
+| Rust       | `sello_sdk::sv::Factura`        | `sello_sdk::hn::Factura`        |
+
+Un miembro que el esquema exige es obligatorio, y puede ser `null` donde el
+esquema lo permite: la administración tributaria lo quiere escrito, nulo si no
+hay nada. Lo que completa Sello (el emisor y los identificadores) es opcional.
+Los códigos son textos o números, con sus valores en su documentación. Costa
+Rica, cuyo contenido es el JSON de su XML, todavía va como JSON libre.
+
+## Sello Chat
+
+Cada paquete trae también el cliente de Sello Chat (`api.chat.sello.tax`),
+que responde preguntas sobre facturación electrónica citando la documentación
+oficial:
+
+| Lenguaje   | Dónde                                                         |
+| ---------- | ------------------------------------------------------------- |
+| TypeScript | `@sello/sdk/chat`: `SelloChat`                                |
+| Go         | `github.com/weareproxima/sello-sdk/go/chat`: `chat.NewClient` |
+| Python     | `sello_sdk.chat`: `SelloChat` y `AsyncSelloChat`              |
+| .NET (C#)  | `Sello.Chat`: `SelloChatClient`                               |
+| Rust       | `sello_sdk::chat`: `Client`                                   |
+
+- **La clave es opcional.** Es una clave personal de Sello Chat Pro o Equipo
+  (`SELLO_CHAT_API_KEY`); sin ella, las preguntas son de un visitante, con su
+  cupo.
+- **La respuesta, entera o a medida que llega.** `ask` la devuelve completa:
+  el texto en Markdown, que cita como `[F3]` o `[V1]`, los párrafos que puede
+  citar, la revisión del documento que traía la pregunta, las métricas y el
+  veredicto de cada cita. `stream` da cada evento según llega.
+- **Reintentos.** Solo un `429` (el cupo) o un `503`, en los que no se
+  respondió ni se cobró nada. Si la respuesta ya empezada falla, el error es
+  propio y trae la frase del servidor, en español.
+- **El tiempo de espera** acota la espera hasta que empieza la respuesta, no
+  la respuesta entera (en Python, también un silencio igual de largo dentro de
+  ella).
+- **Además:** la configuración (los países, su documentación y sus preguntas
+  de ejemplo), las preguntas que responde un documento (`@slug`) y la
+  valoración de una respuesta.
 
 La referencia del API, con cada operación y cada campo, está en
 <https://api.sello.tax/docs>.

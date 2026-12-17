@@ -63,7 +63,7 @@ class Documents:
     def create(
         self,
         *,
-        content: dict[str, Any],
+        content: abc.Mapping[str, Any],
         environment: Environment | NotGiven = NOT_GIVEN,
         additional_information: AdditionalInformation | NotGiven = NOT_GIVEN,
         deliver_to_receiver: bool | NotGiven = NOT_GIVEN,
@@ -252,7 +252,7 @@ class Documents:
         self,
         document_id: str,
         *,
-        content: dict[str, Any],
+        content: abc.Mapping[str, Any],
         additional_information: AdditionalInformation | NotGiven = NOT_GIVEN,
         idempotency_key: str | None = None,
         wait: float | None = None,
@@ -381,7 +381,7 @@ class Documents:
     def preview(
         self,
         *,
-        content: dict[str, Any],
+        content: abc.Mapping[str, Any],
         environment: Environment | NotGiven = NOT_GIVEN,
         additional_information: AdditionalInformation | NotGiven = NOT_GIVEN,
         deliver_to_receiver: bool | NotGiven = NOT_GIVEN,
@@ -1423,7 +1423,7 @@ class AsyncDocuments:
     async def create(
         self,
         *,
-        content: dict[str, Any],
+        content: abc.Mapping[str, Any],
         environment: Environment | NotGiven = NOT_GIVEN,
         additional_information: AdditionalInformation | NotGiven = NOT_GIVEN,
         deliver_to_receiver: bool | NotGiven = NOT_GIVEN,
@@ -1612,7 +1612,7 @@ class AsyncDocuments:
         self,
         document_id: str,
         *,
-        content: dict[str, Any],
+        content: abc.Mapping[str, Any],
         additional_information: AdditionalInformation | NotGiven = NOT_GIVEN,
         idempotency_key: str | None = None,
         wait: float | None = None,
@@ -1741,7 +1741,7 @@ class AsyncDocuments:
     async def preview(
         self,
         *,
-        content: dict[str, Any],
+        content: abc.Mapping[str, Any],
         environment: Environment | NotGiven = NOT_GIVEN,
         additional_information: AdditionalInformation | NotGiven = NOT_GIVEN,
         deliver_to_receiver: bool | NotGiven = NOT_GIVEN,

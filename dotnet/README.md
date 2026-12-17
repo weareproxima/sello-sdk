@@ -56,6 +56,39 @@ var pdf = await sello.Documents.RetrievePdfAsync(doc.Id);
   para no chocar con `System.Environment` ni con el `ProblemDetails` de
   ASP.NET.
 
+## El contenido de cada país
+
+`Sello.SV` (El Salvador) y `Sello.HN` (Honduras) tienen una clase por
+documento, que va tal cual en `Content`:
+
+```csharp
+var factura = new Sello.SV.Factura
+{
+    Identificacion = new Sello.SV.Identificacion { Version = 2, TipoDte = "01" /* … */ },
+};
+await sello.Documents.CreateAsync(new CreateDocument { Content = factura });
+```
+
+Lo que el MH quiere escrito sale como `null` si no tiene valor; el emisor y los
+identificadores, que completa Sello, no salen. Los montos son `decimal`.
+
+## Sello Chat
+
+```csharp
+using Sello.Chat;
+
+using var chat = new SelloChatClient(); // SELLO_CHAT_API_KEY, o la de un visitante
+var answer = await chat.AskAsync("¿Cuándo vence un DTE en contingencia?", jurisdiction: "SV");
+Console.WriteLine(answer.Text);
+
+await foreach (var e in chat.StreamAsync(new Question { QuestionValue = "¿Qué es el CAEE?" }))
+    if (e is TokenEvent t) Console.Write(t.Text);
+```
+
+Una respuesta que falla ya empezada es `ChatAnswerException`, con la frase
+del servidor. Sus tipos viven en `Sello.Chat`; `Document` y `Finding` se
+llaman igual que los de la plataforma, en `Sello`.
+
 La referencia del API, con cada operación y cada campo, está en
 <https://api.sello.tax/docs>.
 

@@ -62,6 +62,41 @@ pdf, err := client.Documents.RetrievePDF(ctx, doc.ID)
 secreto)` comprueba la firma y devuelve el evento, cuyo `Document()` lee el
   documento que trae.
 
+## El contenido de cada país
+
+`github.com/weareproxima/sello-sdk/go/sv` y `…/go/hn` tienen un tipo por
+documento, que va tal cual en `Content`:
+
+```go
+f := sv.Factura{Identificacion: sv.Identificacion{Version: 2, TipoDte: "01" /* … */}}
+doc, err := client.Documents.Create(ctx, sello.CreateDocument{Content: f})
+```
+
+Un puntero nulo se escribe `null` donde el MH lo quiere escrito, y no se
+escribe donde es opcional, como el emisor y los identificadores, que completa
+Sello.
+
+## Sello Chat
+
+```go
+import "github.com/weareproxima/sello-sdk/go/chat"
+
+c := chat.NewClient() // SELLO_CHAT_API_KEY, o la de un visitante
+a, err := c.Ask(ctx, chat.Question{Question: "¿Cuándo vence un DTE en contingencia?", Jurisdiction: "SV"})
+
+for e, err := range c.Stream(ctx, chat.Question{Question: "¿Qué es el CAEE?"}) {
+	if err != nil {
+		return err
+	}
+	if e.Type == "token" {
+		fmt.Print(e.Text)
+	}
+}
+```
+
+Una respuesta que falla ya empezada es un `*chat.AnswerError`, con la frase
+del servidor.
+
 La referencia del API, con cada operación y cada campo, está en
 <https://api.sello.tax/docs>.
 

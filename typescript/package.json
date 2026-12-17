@@ -1,7 +1,7 @@
 {
 	"name": "@sello/sdk",
 	"version": "0.1.0",
-	"description": "The client of Sello's e-invoicing platform: emit, read and annul electronic tax documents with an API key.",
+	"description": "The clients of Sello's e-invoicing platform and of Sello Chat: emit, read and annul electronic tax documents with an API key, and ask about electronic invoicing.",
 	"license": "MIT",
 	"homepage": "https://sello.tax",
 	"repository": {
@@ -26,6 +26,10 @@
 		".": {
 			"types": "./dist/index.d.ts",
 			"import": "./dist/index.js"
+		},
+		"./chat": {
+			"types": "./dist/chat/index.d.ts",
+			"import": "./dist/chat/index.js"
 		},
 		"./package.json": "./package.json"
 	},

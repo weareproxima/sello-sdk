@@ -359,7 +359,7 @@ pub fn environment_of(api_key: &str) -> Option<Environment> {
     }
 }
 
-async fn api_error(res: reqwest::Response) -> Error {
+pub(crate) async fn api_error(res: reqwest::Response) -> Error {
     let status = res.status().as_u16();
     let flow_id = res
         .headers()
@@ -400,14 +400,14 @@ fn retryable(status: StatusCode, safe: bool) -> bool {
 }
 
 /// 0.5 s, 1 s, 2 s… up to 8 s, with jitter.
-fn backoff(attempt: u32) -> Duration {
+pub(crate) fn backoff(attempt: u32) -> Duration {
     let base = (0.5 * 2f64.powi(attempt as i32)).min(8.0);
     let jitter = 0.75 + (uuid::Uuid::new_v4().as_u128() % 1000) as f64 / 4000.0;
     Duration::from_secs_f64(base * jitter)
 }
 
 /// `Retry-After`: seconds, or an HTTP date.
-fn retry_after(h: &HeaderMap) -> Option<Duration> {
+pub(crate) fn retry_after(h: &HeaderMap) -> Option<Duration> {
     let v = h.get("retry-after")?.to_str().ok()?.trim();
     if let Ok(s) = v.parse::<u64>() {
         return Some(Duration::from_secs(s));
@@ -419,8 +419,16 @@ fn retry_after(h: &HeaderMap) -> Option<Duration> {
     )
 }
 
+// Everything but RFC 3986's unreserved characters, as encodeURIComponent does
+// but for its !'()*.
+const UNRESERVED: &percent_encoding::AsciiSet = &percent_encoding::NON_ALPHANUMERIC
+    .remove(b'-')
+    .remove(b'.')
+    .remove(b'_')
+    .remove(b'~');
+
 fn enc(s: &str) -> String {
-    percent_encoding::utf8_percent_encode(s, percent_encoding::NON_ALPHANUMERIC).to_string()
+    percent_encoding::utf8_percent_encode(s, UNRESERVED).to_string()
 }
 
 /// A path segment, escaped.

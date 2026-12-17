@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import abc
 from enum import StrEnum
 from typing import Any, Literal, NotRequired, TypeAlias, TypedDict, TypeGuard
 
@@ -205,7 +206,7 @@ class BatchDocument(TypedDict):
     Sello generates any of its identifiers in the key's environment
     (`environments[].numbering`).
     """
-    content: dict[str, Any]
+    content: abc.Mapping[str, Any]
     """The unsigned document, as `CreateDocument`'s `content`, without what Sello
     generates.
     """
@@ -444,7 +445,7 @@ class CorrectDocument(TypedDict):
     """The new version of a rejected document, whole. The document's issuer, point of sale,
     contingency event and delivery stay its own; any other member is ignored.
     """
-    content: dict[str, Any]
+    content: abc.Mapping[str, Any]
     """The unsigned document, as `POST /documents` takes it —in El Salvador, the DTE's
     JSON, without what the issuer's profile fills—, of the document's type and of its
     `fecEmi`'s year. Its identifiers (El Salvador's `codigoGeneracion` and
@@ -522,7 +523,7 @@ class CreateDocument(TypedDict):
     """The organization's declared contingency event, open, the document is emitted into,
     in contingency mode; absent for a document emitted in normal mode.
     """
-    content: dict[str, Any]
+    content: abc.Mapping[str, Any]
     """The unsigned document, as its tax authority defines it. In El Salvador, the DTE's
     JSON in the Ministerio de Hacienda's schema for its `tipoDte` and `version`, without
     `firmaElectronica` nor `selloRecibido` —Sello signs it—, with the
@@ -1044,7 +1045,7 @@ class DocumentPreview(TypedDict):
     """The warnings it would be kept with —the checks', and those of its delivery to the
     receiver with the organization's settings of now—.
     """
-    content: dict[str, Any]
+    content: abc.Mapping[str, Any]
     """The document as Sello completes it, as it would be signed —as `content` of `POST
     /documents`, in the JSON the platform keeps of it in every country—.
     """

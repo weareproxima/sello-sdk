@@ -11,7 +11,8 @@ export interface Received {
 export type Answer = {
 	status?: number
 	json?: unknown
-	body?: string | Uint8Array
+	/** A function makes a fresh stream for each request: an answer that comes slowly. */
+	body?: string | Uint8Array | (() => ReadableStream<Uint8Array>)
 	headers?: Record<string, string>
 }
 
@@ -53,7 +54,9 @@ export function fakePlatform() {
 					headers,
 				})
 			}
-			return new Response((answer.body ?? null) as BodyInit | null, {
+			const body =
+				typeof answer.body === 'function' ? answer.body() : answer.body
+			return new Response((body ?? null) as BodyInit | null, {
 				status: answer.status ?? 200,
 				headers,
 			})
@@ -64,7 +67,8 @@ export function fakePlatform() {
 		received,
 		/** Answers method path with answers, in order; the last one repeats. */
 		on(method: string, path: string, ...answers: Answer[]) {
-			routes.push({ method, path, answers })
+			// The latest answers for a route win.
+			routes.unshift({ method, path, answers })
 		},
 		stop: () => server.stop(true),
 	}

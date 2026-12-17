@@ -12,6 +12,7 @@
 //! # Ok(()) }
 //! ```
 
+pub mod chat;
 mod client;
 mod error;
 mod file;
@@ -19,6 +20,9 @@ mod nullable;
 mod resources;
 mod types;
 pub mod webhooks;
+
+pub mod hn;
+pub mod sv;
 
 pub use client::{
     environment_of, Client, ClientBuilder, Empty, FileOut, Json, Output, Page, PageOf, Request,

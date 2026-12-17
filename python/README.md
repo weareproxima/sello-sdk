@@ -52,6 +52,39 @@ open(pdf.filename or "documento.pdf", "wb").write(pdf.data)
 - **Webhooks:** `verify_webhook(cuerpo, cabecera_Sello_Signature, secreto)`
   comprueba la firma y devuelve el evento.
 
+## El contenido de cada país
+
+```python
+from sello_sdk import sv
+
+content: sv.Factura = {
+    "identificacion": {"version": 2, "ambiente": "00", "tipoDte": "01", ...},
+    "receptor": None,  # lo que el MH quiere escrito, nulo si no hay nada
+    ...
+}
+sello.documents.create(content=content)
+```
+
+Están `sello_sdk.sv` (El Salvador) y `sello_sdk.hn` (Honduras): un
+`TypedDict` por documento, que mypy revisa.
+
+## Sello Chat
+
+```python
+from sello_sdk.chat import SelloChat
+
+chat = SelloChat()  # SELLO_CHAT_API_KEY, o la de un visitante
+answer = chat.ask("¿Cuándo vence un DTE en contingencia?", jurisdiction="SV")
+print(answer.text, list(answer.fragments))
+
+for e in chat.stream("¿Qué es el CAEE?"):
+    if e.type == "token":
+        print(e.text, end="")
+```
+
+`AsyncSelloChat` es lo mismo para asyncio. Una respuesta que falla ya
+empezada es `ChatAnswerError`, con la frase del servidor.
+
 La referencia del API, con cada operación y cada campo, está en
 <https://api.sello.tax/docs>.
 

@@ -63,6 +63,48 @@ let pdf = client.documents().retrieve_pdf(&doc.id).await?;
 Default::default())` comprueba la firma y devuelve el evento, cuyo
   `as_document()` lee el documento que trae.
 
+## El contenido de cada país
+
+`sello_sdk::sv` (El Salvador) y `sello_sdk::hn` (Honduras) tienen un tipo por
+documento, que pasa a `content` con `.into()`:
+
+```rust
+let factura = sello_sdk::sv::Factura {
+    identificacion: sello_sdk::sv::Identificacion { version: 2, tipo_dte: "01".into(), ..Default::default() },
+    ..Default::default()
+};
+let body = sello_sdk::CreateDocument { content: factura.into(), ..Default::default() };
+```
+
+Un `Option` en `None` se escribe `null` donde el MH lo quiere escrito, y no se
+escribe donde es opcional, como el emisor y los identificadores, que completa
+Sello.
+
+## Sello Chat
+
+```rust
+use futures_util::StreamExt;
+use sello_sdk::chat::{Client, Event, Question};
+
+let chat = Client::new(); // SELLO_CHAT_API_KEY, o la de un visitante
+let question = Question {
+    question: "¿Cuándo vence un DTE en contingencia?".into(),
+    jurisdiction: Some("SV".into()),
+    ..Default::default()
+};
+let answer = chat.ask(&question).await?;
+
+let mut events = chat.stream(&question).await?;
+while let Some(e) = events.next().await {
+    if let Event::Token(t) = e? {
+        print!("{t}");
+    }
+}
+```
+
+Una respuesta que falla ya empezada es `Error::ChatAnswer`, con la frase del
+servidor.
+
 La referencia del API, con cada operación y cada campo, está en
 <https://api.sello.tax/docs>.
 

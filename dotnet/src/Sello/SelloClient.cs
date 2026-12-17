@@ -266,7 +266,7 @@ public sealed partial class SelloClient : IDisposable
         }
     }
 
-    private static async Task<SelloApiException> ErrorAsync(HttpResponseMessage res, CancellationToken ct)
+    internal static async Task<SelloApiException> ErrorAsync(HttpResponseMessage res, CancellationToken ct)
     {
         var text = await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
         ApiProblem? problem = null;
@@ -289,10 +289,10 @@ public sealed partial class SelloClient : IDisposable
     private static bool Retryable(int status, bool safe) => status == 429 || safe && (status == 408 || status >= 500);
 
     // 0.5 s, 1 s, 2 s… up to 8 s, with jitter.
-    private static TimeSpan Backoff(int attempt) =>
+    internal static TimeSpan Backoff(int attempt) =>
         TimeSpan.FromSeconds(Math.Min(0.5 * Math.Pow(2, attempt), 8) * (0.75 + Random.Shared.NextDouble() * 0.25));
 
-    private static TimeSpan? RetryAfter(HttpResponseMessage res)
+    internal static TimeSpan? RetryAfter(HttpResponseMessage res)
     {
         var ra = res.Headers.RetryAfter;
         if (ra?.Delta is { } delta) return delta;

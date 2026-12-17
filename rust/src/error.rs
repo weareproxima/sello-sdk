@@ -23,6 +23,9 @@ pub enum Error {
     },
     /// `documents().wait_for` ran out of time with the document still `QUEUED`.
     WaitTimeout(Box<Document>),
+    /// Sello Chat's answer failed: the server's sentence for the person, in
+    /// Spanish (the technical error stays in its log).
+    ChatAnswer(String),
 }
 
 /// An error the platform answered with: its status and its problem (RFC 9457),
@@ -74,6 +77,7 @@ impl fmt::Display for Error {
             Error::Config(m) => write!(f, "sello: {m}"),
             Error::WebhookVerification { message, .. } => write!(f, "sello: webhook: {message}"),
             Error::WaitTimeout(d) => write!(f, "sello: document {} is still {}", d.id, d.status),
+            Error::ChatAnswer(m) => write!(f, "sello: {m}"),
         }
     }
 }
